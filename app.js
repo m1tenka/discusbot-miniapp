@@ -127,7 +127,7 @@ sheetBackdrop.addEventListener('click', (e) => {
   if (e.target === sheetBackdrop) closeSheet();
 });
 
-// Переход с параллакс-анимацией для диорам
+// Плавный переход с диорамы: #bottom-nav САМ плавно морфится из Холма 9 в пилюлю (0 рывков и перерисовок!)
 function go(nextScreen) {
   clearTimeout(splashTimer);
   closeSheet();
@@ -135,62 +135,132 @@ function go(nextScreen) {
   if (activeDiorama && state.screen !== nextScreen) {
     if (activeDiorama.classList.contains('is-exiting')) return;
     activeDiorama.classList.add('is-exiting');
+
+    // Сразу запускаем плавный 950ms GPU-морфинг самого #bottom-nav из Холма 9 в пилюлю меню!
+    if (nextScreen !== 'splash' && nextScreen !== 'waiting' && nextScreen !== 'admin') {
+      navEl.classList.remove('is-hill-mode', 'is-hidden');
+    }
+
     setTimeout(() => {
       state.screen = nextScreen;
       render();
-    }, 520);
+    }, 820);
   } else {
     state.screen = nextScreen;
     render();
   }
 }
 
-// Бумажная диорама (общий SVG-пейзаж для 0. Загрузка и 4. Ожидание старта)
+// Бумажная диорама: Белый Олимп приварен к вершине широкой светлой горы + бумажные SVG-облака спереди + Холм 9 морфится в меню
 function dioramaMarkup({ topHtml, statusHtml, bottomBtnHtml = '' }) {
   return `
     <div class="screen screen--diorama">
       <div class="diorama">
         <div class="diorama__content">${topHtml}</div>
+
+        <!-- Левая и правая стаи птиц (парят и плавно улетают при выходе) -->
+        <svg class="diorama__birds diorama__birds--l" viewBox="0 0 96 68" fill="none">
+          <path class="bird bird--1" d="M36 14 Q41 9 46 14 Q51 9 56 14 Q51 12 46 16 Q41 12 36 14 Z" fill="#1C1B18"/>
+          <path class="bird bird--2" d="M16 26 Q20 22 24 26 Q28 22 32 26 Q28 24 24 28 Q20 24 16 26 Z" fill="#1C1B18"/>
+          <path class="bird bird--3" d="M44 28 Q49 24 53 28 Q57 24 62 28 Q57 26 53 30 Q49 26 44 28 Z" fill="#1C1B18"/>
+          <path class="bird bird--4" d="M26 42 Q32 37 37 42 Q42 37 48 42 Q42 40 37 44 Q32 40 26 42 Z" fill="#1C1B18"/>
+          <path class="bird bird--5" d="M62 40 Q66 37 69 40 Q72 37 76 40 Q72 39 69 42 Q66 39 62 40 Z" fill="#1C1B18"/>
+        </svg>
+
+        <svg class="diorama__birds diorama__birds--r" viewBox="0 0 102 62" fill="none">
+          <path class="bird bird--2" d="M18 18 Q22 14 26 18 Q30 14 34 18 Q30 16 26 20 Q22 16 18 18 Z" fill="#1C1B18"/>
+          <path class="bird bird--1" d="M48 14 Q55 7 61 14 Q67 7 74 14 Q67 11 61 17 Q55 11 48 14 Z" fill="#1C1B18"/>
+          <path class="bird bird--4" d="M36 32 Q42 27 47 32 Q52 27 58 32 Q52 30 47 34 Q42 30 36 32 Z" fill="#1C1B18"/>
+          <path class="bird bird--3" d="M70 28 Q75 24 79 28 Q83 24 88 28 Q83 26 79 30 Q75 26 70 28 Z" fill="#1C1B18"/>
+          <path class="bird bird--5" d="M56 44 Q60 41 64 44 Q68 41 72 44 Q68 43 64 46 Q60 43 56 44 Z" fill="#1C1B18"/>
+        </svg>
+
         <div class="diorama__sun"></div>
-        <div class="diorama__cloud diorama__cloud--l"></div>
-        <div class="diorama__cloud diorama__cloud--r"></div>
+
+        <!-- Рельефные бумажные SVG-облака спереди гор -->
+        <svg class="diorama__cloud diorama__cloud--l" viewBox="0 0 112 46" fill="none">
+          <defs>
+            <linearGradient id="clGradL" x1="56" y1="2" x2="56" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FBF6EC"/><stop offset="1" stop-color="#E7DBC4"/>
+            </linearGradient>
+          </defs>
+          <path d="M8 38 C2 38, 2 31, 9 28 C16 25, 25 22, 34 14 C42 6, 51 4, 59 10 C67 16, 76 23, 89 27 C101 30, 108 35, 102 40 C95 44, 72 41, 52 41 C31 41, 15 41, 8 38 Z" fill="url(#clGradL)"/>
+        </svg>
+
+        <svg class="diorama__cloud diorama__cloud--r" viewBox="0 0 128 58" fill="none">
+          <defs>
+            <linearGradient id="clGradR" x1="64" y1="2" x2="64" y2="54" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FBF6EC"/><stop offset="1" stop-color="#E7DBC4"/>
+            </linearGradient>
+          </defs>
+          <path d="M10 44 C2 42, 4 33, 14 29 C24 25, 34 12, 49 7 C61 3, 72 11, 80 19 C89 27, 102 28, 114 33 C124 37, 125 47, 114 51 C100 56, 86 48, 70 46 C52 44, 24 49, 10 44 Z" fill="url(#clGradR)"/>
+        </svg>
+
         <div class="diorama__status">${statusHtml}</div>
+
         <div class="diorama__hills">
-          <svg class="hill-layer hill-layer--1" viewBox="0 0 407 320" fill="none">
+          <!-- Дальние фоновые горы (Дымчатый эвкалипт) -->
+          <svg class="hill-layer hill-layer--bg" viewBox="0 0 407 430" fill="none">
             <defs>
-              <linearGradient id="hDark1" x1="0" y1="40" x2="0" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#353B41"/><stop offset="1" stop-color="#1E2226"/></linearGradient>
-              <linearGradient id="olyGlow" x1="322" y1="26" x2="322" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#F07333" stop-opacity="0.72"/><stop offset="1" stop-color="#E86120" stop-opacity="0.14"/></linearGradient>
+              <linearGradient id="bgL" x1="0" y1="20" x2="0" y2="260" gradientUnits="userSpaceOnUse"><stop stop-color="#3A4D45"/><stop offset="1" stop-color="#293831"/></linearGradient>
+              <linearGradient id="bgR" x1="0" y1="15" x2="0" y2="260" gradientUnits="userSpaceOnUse"><stop stop-color="#30413A"/><stop offset="1" stop-color="#212D28"/></linearGradient>
             </defs>
-            <!-- Бумажный храм Олимпа на гребне дальней горы (уезжает в параллаксе вместе со склоном) -->
-            <g transform="translate(278, 8) scale(0.92)">
-              <rect x="20" y="25" width="56" height="29" fill="url(#olyGlow)"/>
-              <path d="M48 4L88 21H8L48 4Z" fill="#2E3339"/>
-              <path d="M48 9L75 19H21L48 9Z" fill="#23272C"/>
-              <rect x="11" y="21" width="74" height="5" rx="0.5" fill="#2E3339"/>
-              <rect x="17" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="28.5" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="40" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="50.5" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="62" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="73.5" y="26" width="5.5" height="28" fill="#2E3339"/>
-              <rect x="10" y="54" width="76" height="4.5" fill="#2E3339"/>
-              <path d="M4 58.5 H92 V98 L4 88 Z" fill="#2B3036"/>
+            <path d="M-40 220 C-8 145, 22 46, 62 32 C98 20, 134 115, 180 215 L180 430 L-40 430 Z" fill="url(#bgL)"/>
+            <path d="M235 215 C278 115, 314 22, 354 32 C390 42, 415 130, 445 220 L445 430 L235 430 Z" fill="url(#bgR)"/>
+          </svg>
+
+          <!-- Широкая светлая гора Олимп + Белый храм В ОДНОМ SVG (стоит намертво на вершине!) -->
+          <svg class="hill-layer hill-layer--oly" viewBox="0 0 407 496" fill="none">
+            <defs>
+              <linearGradient id="mBroadWeb" x1="203" y1="68" x2="203" y2="366" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F9F4E8"/><stop offset="0.55" stop-color="#F1E8D4"/><stop offset="1" stop-color="#E2D5B9"/>
+              </linearGradient>
+              <linearGradient id="tWhiteWeb" x1="54" y1="2" x2="54" y2="66" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FDFBF5"/><stop offset="1" stop-color="#EDE4D1"/>
+              </linearGradient>
+            </defs>
+            <!-- Широкая светлая гора -->
+            <path d="M-12 312 C30 268, 70 150, 124 86 C140 74, 154 72, 203 72 C252 72, 266 74, 282 86 C336 150, 376 268, 419 312 L419 496 L-12 496 Z" fill="url(#mBroadWeb)"/>
+            <!-- Белый храм Олимпа прямо на плато (y=8..74 -> опирается на гору y=72 без щели!) -->
+            <g transform="translate(149.5, 9)">
+              <path d="M54 3L100 22H8L54 3Z" fill="url(#tWhiteWeb)"/>
+              <path d="M54 8.5L84 20H24L54 8.5Z" fill="#E3D8C2"/>
+              <rect x="11" y="22" width="86" height="5" rx="0.5" fill="url(#tWhiteWeb)"/>
+              <rect x="17" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="30.5" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="44" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="57.5" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="71" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="84.5" y="27" width="6.5" height="28" fill="url(#tWhiteWeb)"/>
+              <rect x="9" y="55" width="90" height="5" fill="url(#tWhiteWeb)"/>
+              <rect x="4" y="60" width="100" height="6" fill="#E2D6BE"/>
             </g>
-            <path d="M0 190 C95 112, 225 220, 407 80 L407 320 L0 320 Z" fill="url(#hDark1)"/>
           </svg>
-          <svg class="hill-layer hill-layer--2" viewBox="0 0 407 230" fill="none">
-            <path d="M0 70 C115 18, 220 140, 407 95 L407 230 L0 230 Z" fill="url(#hCream1)"/>
-            <defs><linearGradient id="hCream1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F5EEDC"/><stop offset="1" stop-color="#DFD2B6"/></linearGradient></defs>
+
+          <!-- Средние светлые холмы -->
+          <svg class="hill-layer hill-layer--1" viewBox="0 0 407 290" fill="none">
+            <defs><linearGradient id="hCreamMid1" x1="0" y1="0" x2="0" y2="290" gradientUnits="userSpaceOnUse"><stop stop-color="#F5EEDC"/><stop offset="1" stop-color="#E0D3B7"/></linearGradient></defs>
+            <path d="M0 44 C108 82, 220 128, 407 20 L407 290 L0 290 Z" fill="url(#hCreamMid1)"/>
           </svg>
-          <svg class="hill-layer hill-layer--3" viewBox="0 0 407 185" fill="none">
-            <path d="M0 45 C120 90, 260 12, 407 70 L407 185 L0 185 Z" fill="url(#hDark2)"/>
-            <defs><linearGradient id="hDark2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2B3036"/><stop offset="1" stop-color="#171A1E"/></linearGradient></defs>
+
+          <svg class="hill-layer hill-layer--2" viewBox="0 0 407 235" fill="none">
+            <defs><linearGradient id="hSandMid" x1="0" y1="0" x2="0" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#E7DBC4"/><stop offset="1" stop-color="#D2C2A3"/></linearGradient></defs>
+            <path d="M0 120 C125 66, 255 12, 407 32 L407 235 L0 235 Z" fill="url(#hSandMid)"/>
           </svg>
-          <svg class="hill-layer hill-layer--4" viewBox="0 0 407 115" fill="none">
-            <path d="M0 55 C110 8, 260 85, 407 35 L407 115 L0 115 Z" fill="url(#hCream2)"/>
-            <defs><linearGradient id="hCream2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#F1E8D4"/><stop offset="1" stop-color="#D7C9AA"/></linearGradient></defs>
+
+          <!-- Холм 5 · Левый склон (Дымчатый эвкалипт!) -->
+          <svg class="hill-layer hill-layer--3" viewBox="0 0 407 195" fill="none">
+            <defs><linearGradient id="hEuc5" x1="0" y1="0" x2="0" y2="195" gradientUnits="userSpaceOnUse"><stop stop-color="#33453D"/><stop offset="1" stop-color="#222F29"/></linearGradient></defs>
+            <path d="M0 18 C115 48, 215 104, 296 195 L0 195 Z" fill="url(#hEuc5)"/>
+          </svg>
+
+          <!-- Светлая передняя лента папируса -->
+          <svg class="hill-layer hill-layer--4" viewBox="0 0 407 132" fill="none">
+            <defs><linearGradient id="hPapFront" x1="0" y1="0" x2="0" y2="132" gradientUnits="userSpaceOnUse"><stop stop-color="#F6EFE0"/><stop offset="1" stop-color="#E3D6BA"/></linearGradient></defs>
+            <path d="M0 48 C98 18, 232 62, 407 18 L407 132 L0 132 Z" fill="url(#hPapFront)"/>
           </svg>
         </div>
+
         ${bottomBtnHtml}
       </div>
     </div>
@@ -210,8 +280,17 @@ function render() {
     btn.classList.toggle('is-active', btn.dataset.jump === state.screen);
   });
 
-  const hideNavScreens = ['splash', 'waiting', 'admin'];
-  navEl.classList.toggle('is-hidden', hideNavScreens.includes(state.screen));
+  const isDiorama = state.screen === 'splash' || state.screen === 'waiting';
+  if (isDiorama) {
+    // На диораме #bottom-nav сам принимает форму Холма 9
+    navEl.classList.remove('is-hidden');
+    navEl.classList.add('is-hill-mode');
+  } else if (state.screen === 'admin') {
+    navEl.classList.remove('is-hill-mode');
+    navEl.classList.add('is-hidden');
+  } else {
+    navEl.classList.remove('is-hill-mode', 'is-hidden');
+  }
 
   const tabMap = {
     afisha: 'afisha',
@@ -257,7 +336,7 @@ function renderSplash() {
   hostEl.querySelector('.diorama').addEventListener('click', () => go('afisha'));
   splashTimer = setTimeout(() => {
     if (state.screen === 'splash') go('afisha');
-  }, 1900);
+  }, 3000);
 }
 
 // 1. АФИША ВСТРЕЧ

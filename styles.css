@@ -14,8 +14,9 @@
   --accent: #E86120;
   --accent-top: #F07333;
   --accent-bot: #D9591F;
-  --dark-top: #2F343A;
-  --dark-bot: #1C2024;
+  --dark-top: #2E3E37;
+  --dark-bot: #1F2B26;
+  --dark-shadow: rgba(20, 31, 26, 0.3);
   --rule: rgba(28, 27, 24, 0.16);
   --rule-strong: rgba(28, 27, 24, 0.26);
 
@@ -167,7 +168,7 @@ html, body {
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none;
-  animation: screenIn 0.28s var(--ease-paper) both;
+  animation: screenIn 0.52s var(--ease-paper) both;
 }
 
 .screen::-webkit-scrollbar { display: none; }
@@ -175,12 +176,18 @@ html, body {
 .screen--diorama {
   padding: 0;
   overflow: hidden;
+  animation: dioramaFadeIn 0.55s ease both;
+}
+
+@keyframes dioramaFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @keyframes screenIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -377,7 +384,7 @@ html, body {
 
 .btn-ghost:hover { color: var(--ink); }
 
-/* Нижнее объёмное меню */
+/* Нижнее объёмное меню — ОДИН живой элемент: на диораме это Холм 9, на рабочих экранах — пилюля навигации! */
 .bottom-nav {
   position: absolute;
   left: 28px;
@@ -386,17 +393,32 @@ html, body {
   height: 56px;
   border-radius: 28px;
   background: linear-gradient(180deg, var(--dark-top) 0%, var(--dark-bot) 100%);
-  box-shadow: 0 10px 20px -2px rgba(20, 18, 13, 0.28);
+  box-shadow: 0 10px 22px -2px var(--dark-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
   z-index: 30;
-  transition: transform 0.38s var(--ease-paper), opacity 0.28s ease;
+  transform: translate3d(0, 0, 0) scale(1, 1);
+  transform-origin: center bottom;
+  will-change: transform, border-radius;
+  transition:
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.95s ease,
+    opacity 0.45s ease;
+}
+
+/* Режим «Холм 9» на экранах загрузки и ожидания — бесшовный GPU-морфинг без дёргания */
+.bottom-nav.is-hill-mode {
+  transform: translate3d(78px, 44px, 0) scale(1.06, 2.05);
+  border-radius: 62% 38% 0 0 / 88% 68% 0 0;
+  box-shadow: 0 -10px 24px rgba(20, 31, 26, 0.22);
+  pointer-events: none;
 }
 
 .bottom-nav.is-hidden {
-  transform: translateY(90px);
+  transform: translate3d(0, 96px, 0) scale(0.96);
   opacity: 0;
   pointer-events: none;
 }
@@ -414,7 +436,18 @@ html, body {
   font-weight: 400;
   cursor: pointer;
   padding: 6px 8px;
-  transition: color 0.18s ease, transform 0.12s ease;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.45s ease 0.42s,
+    transform 0.45s var(--ease-paper) 0.42s,
+    color 0.22s ease;
+}
+
+.bottom-nav.is-hill-mode .nav-item {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease 0s, transform 0.2s ease 0s;
 }
 
 .nav-item:active { transform: scale(0.94); }
@@ -446,48 +479,99 @@ html, body {
   transition: opacity 0.35s ease, transform 0.42s var(--ease-paper);
 }
 
+/* Стаи птиц (лёгкий инлайн-SVG, ~1 КБ, GPU-анимация 60fps) */
+.diorama__birds {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.diorama__birds--l {
+  top: 224px;
+  left: 34px;
+  width: 96px;
+  height: 68px;
+  animation: birdsFlyNowL 2.4s cubic-bezier(0.32, 0.08, 0.62, 1) forwards;
+}
+
+.diorama__birds--r {
+  top: 198px;
+  right: 36px;
+  width: 102px;
+  height: 62px;
+  animation: birdsFlyNowR 2.6s cubic-bezier(0.32, 0.08, 0.62, 1) 0.1s forwards;
+}
+
+.bird {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wingFlap 0.42s ease-in-out infinite;
+}
+
+.bird--2 { animation-delay: 0.1s; animation-duration: 0.46s; }
+.bird--3 { animation-delay: 0.2s; animation-duration: 0.38s; }
+.bird--4 { animation-delay: 0.28s; animation-duration: 0.48s; }
+.bird--5 { animation-delay: 0.14s; animation-duration: 0.44s; }
+
+@keyframes wingFlap {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-2px) scaleY(0.45); }
+}
+
+@keyframes birdsFlyNowL {
+  0%   { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1); }
+  75%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(-165px, -135px, 0) scale(0.55); }
+}
+
+@keyframes birdsFlyNowR {
+  0%   { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1); }
+  75%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(175px, -145px, 0) scale(0.52); }
+}
+
 .diorama__sun {
   position: absolute;
-  top: 292px;
+  top: 256px;
   left: 50%;
-  width: 138px;
-  height: 138px;
-  margin-left: -69px;
+  width: 152px;
+  height: 152px;
+  margin-left: -76px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #F47A38 0%, #DF5A1D 100%);
   box-shadow: 0 20px 36px -6px rgba(181, 67, 18, 0.35);
-  z-index: 4;
+  z-index: 3;
   animation: sunFloat 6s ease-in-out infinite;
   transition: transform 0.48s var(--ease-paper), opacity 0.38s ease;
 }
 
 @keyframes sunFloat {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+  50% { transform: translateY(-6px); }
 }
 
+/* Sculpted бумажные SVG-облака СПЕРЕДИ гор */
 .diorama__cloud {
   position: absolute;
-  z-index: 6;
-  background: linear-gradient(180deg, #FBF6EB 0%, #ECE1CB 100%);
-  border-radius: 999px;
-  box-shadow: 0 12px 24px rgba(56, 44, 28, 0.12);
-  transition: transform 0.5s var(--ease-paper), opacity 0.38s ease;
+  z-index: 9;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(42, 34, 22, 0.14));
 }
 
 .diorama__cloud--l {
-  top: 374px;
-  left: -18px;
+  top: 372px;
+  left: 6px;
   width: 112px;
-  height: 36px;
+  height: 46px;
   animation: cloudDriftL 9s ease-in-out infinite;
 }
 
 .diorama__cloud--r {
   top: 358px;
-  right: -20px;
-  width: 124px;
-  height: 38px;
+  right: 2px;
+  width: 128px;
+  height: 58px;
   animation: cloudDriftR 11s ease-in-out infinite;
 }
 
@@ -505,8 +589,8 @@ html, body {
   left: -16px;
   right: -16px;
   bottom: -10px;
-  height: 330px;
-  z-index: 8;
+  height: 496px;
+  z-index: 6;
   pointer-events: none;
 }
 
@@ -516,79 +600,86 @@ html, body {
   right: 0;
   bottom: 0;
   width: 100%;
-  filter: drop-shadow(0 -10px 18px rgba(18, 16, 12, 0.22));
-  transition: transform 0.52s var(--ease-paper), opacity 0.4s ease;
+  filter: drop-shadow(0 -8px 16px rgba(20, 18, 12, 0.16));
 }
 
-.hill-layer--1 { z-index: 1; animation: hillRise 0.65s var(--ease-paper) 0.04s both; }
-.hill-layer--2 { z-index: 2; animation: hillRise 0.65s var(--ease-paper) 0.1s both; }
-.hill-layer--3 { z-index: 3; animation: hillRise 0.65s var(--ease-paper) 0.16s both; }
-.hill-layer--4 { z-index: 4; animation: hillRise 0.65s var(--ease-paper) 0.22s both; }
+.hill-layer--bg  { z-index: 1; animation: hillRise 0.95s var(--ease-paper) 0.04s both; }
+.hill-layer--oly { z-index: 2; animation: hillRise 0.95s var(--ease-paper) 0.1s both; }
+.hill-layer--1   { z-index: 3; animation: hillRise 0.95s var(--ease-paper) 0.16s both; }
+.hill-layer--2   { z-index: 4; animation: hillRise 0.95s var(--ease-paper) 0.22s both; }
+.hill-layer--3   { z-index: 5; animation: hillRise 0.95s var(--ease-paper) 0.28s both; }
+.hill-layer--4   { z-index: 6; animation: hillRise 0.95s var(--ease-paper) 0.34s both; }
 
 @keyframes hillRise {
-  from { transform: translateY(65px); opacity: 0; }
+  from { transform: translateY(54px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* Выход из диорамы (параллакс слоёв через явные keyframes, перекрывающие hillRise/sunFloat) */
+/* Спокойный, медленный, плавный уход диорамы (без рывков!) */
 @keyframes contentExit {
   from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(-22px); }
+  to   { opacity: 0; transform: translateY(-20px); }
 }
 
 @keyframes sunExit {
   from { opacity: 1; transform: translateY(0) scale(1); }
-  to   { opacity: 0; transform: translateY(-72px) scale(0.9); }
+  to   { opacity: 0; transform: translateY(-64px) scale(0.92); }
 }
 
 @keyframes cloudExitL {
   from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(-64px); }
+  to   { opacity: 0; transform: translateX(-56px); }
 }
 
 @keyframes cloudExitR {
   from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(64px); }
+  to   { opacity: 0; transform: translateX(56px); }
 }
 
 @keyframes hillExit {
   from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(220px); }
+  to   { opacity: 0; transform: translateY(210px); }
 }
 
 .diorama.is-exiting .diorama__content,
 .diorama.is-exiting .diorama__status {
-  animation: contentExit 0.38s var(--ease-paper) 0s forwards;
+  animation: contentExit 0.65s var(--ease-paper) 0s forwards;
 }
 .diorama.is-exiting .diorama__sun {
-  animation: sunExit 0.48s var(--ease-paper) 0.04s forwards;
+  animation: sunExit 0.82s var(--ease-paper) 0.06s forwards;
 }
 .diorama.is-exiting .diorama__cloud--l {
-  animation: cloudExitL 0.44s var(--ease-paper) 0.02s forwards;
+  animation: cloudExitL 0.78s var(--ease-paper) 0.04s forwards;
 }
 .diorama.is-exiting .diorama__cloud--r {
-  animation: cloudExitR 0.44s var(--ease-paper) 0.02s forwards;
+  animation: cloudExitR 0.78s var(--ease-paper) 0.04s forwards;
 }
-/* Передние холмы уезжают вниз первыми — живой бумажный параллакс */
+/* Мягкий каскадный параллакс всех гор вниз */
 .diorama.is-exiting .hill-layer--4 {
-  animation: hillExit 0.44s var(--ease-paper) 0s forwards;
+  animation: hillExit 0.72s var(--ease-paper) 0s forwards;
 }
 .diorama.is-exiting .hill-layer--3 {
-  animation: hillExit 0.46s var(--ease-paper) 0.05s forwards;
+  animation: hillExit 0.76s var(--ease-paper) 0.06s forwards;
 }
 .diorama.is-exiting .hill-layer--2 {
-  animation: hillExit 0.48s var(--ease-paper) 0.1s forwards;
+  animation: hillExit 0.8s var(--ease-paper) 0.12s forwards;
 }
 .diorama.is-exiting .hill-layer--1 {
-  animation: hillExit 0.5s var(--ease-paper) 0.15s forwards;
+  animation: hillExit 0.84s var(--ease-paper) 0.18s forwards;
+}
+.diorama.is-exiting .hill-layer--oly {
+  animation: hillExit 0.88s var(--ease-paper) 0.22s forwards;
+}
+.diorama.is-exiting .hill-layer--bg {
+  animation: hillExit 0.9s var(--ease-paper) 0.26s forwards;
 }
 .diorama.is-exiting .cta-dock {
-  animation: hillExit 0.36s var(--ease-paper) 0s forwards;
+  animation: hillExit 0.62s var(--ease-paper) 0s forwards;
 }
 
 .diorama__status {
   position: absolute;
-  top: 454px;
+  top: 448px;
   left: 28px;
   right: 28px;
   text-align: center;
@@ -608,7 +699,7 @@ html, body {
   height: 100%;
   width: 0%;
   background: var(--accent);
-  animation: loadBar 1.7s var(--ease-paper) forwards;
+  animation: loadBar 2.8s linear forwards;
 }
 
 @keyframes loadBar {
