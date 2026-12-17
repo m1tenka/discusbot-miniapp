@@ -763,7 +763,7 @@ function renderWaiting() {
         <button class="link-back" id="wait-back">← Афиша</button>
         <span class="t-meta t-meta--accent">${state.inHallCount} В ЗАЛЕ</span>
       </div>
-      <div class="t-meta">СКОРО НАЧНЁМ</div>
+      <div class="t-meta">НАЧНЁМ ЧЕРЕЗ</div>
       <div class="t-timer" id="wait-timer" style="margin-top:4px">${fmtMMSS(state.waitingSec)}</div>
       <div class="t-body t-body--muted" style="margin-top:8px;font-size:13px">Психология правды · Outpost, зал B</div>
     `,
