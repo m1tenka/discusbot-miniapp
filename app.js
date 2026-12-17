@@ -11,6 +11,99 @@ const QUESTIONS = [
   { n: 6, text: 'Что делать нам?', note: '«Мне помогло» — гипотеза, а не знание' },
 ];
 
+// Правила клуба (дословно из ТЗ, хранятся в одном массиве для удобного переноса)
+const RULES = {
+  chat: [
+    { n: 1, title: 'Спорим с идеями, а не с людьми.', desc: 'Без оскорблений и переходов на личности.' },
+    { n: 2, title: 'Ничего не продаём.', desc: 'Без рекламы, своих услуг и рассылок.' },
+    { n: 3, title: 'Научный подход.', desc: 'Утверждения подкрепляем данными и источниками. «Я где-то читал» не аргумент.' },
+    { n: 4, title: 'Политика, религия, эзотерика', desc: 'Только с научной точки зрения. Агитировать за партии и веру или доказывать астрологию здесь не будем.' },
+    { n: 5, title: 'Следим за логикой.', desc: 'Частые ошибки на соседней вкладке.', linkToFallacies: true },
+  ],
+  meeting: [
+    { n: 6, title: 'Мест 14.', desc: 'Записываемся заранее, отменить можно не позже чем за сутки: место перейдёт следующему из листа ожидания.' },
+    { n: 7, title: 'Слово по очереди.', desc: 'Поднимаем руку, первыми говорят те, кто ещё не выступал на этой встрече.' },
+    { n: 8, title: '2 минуты на выступление.', desc: 'Ведущий может добавить минуту.' },
+    { n: 9, title: 'Перескажи предыдущего.', desc: 'Прежде чем возражать, коротко повтори мысль того, кто говорил до тебя.' },
+    { n: 10, title: 'Ведущий следит за порядком', desc: 'И может остановить выступление, если правила нарушены.' },
+  ],
+  footer: 'Нарушения: предупреждение → мут на сутки → бан',
+};
+
+// 10 логических ошибок (дословно из ТЗ, с контурными рисунками тушь + терракота)
+const FALLACIES = [
+  {
+    n: 1, id: 'chuchelo', title: 'Соломенное чучело',
+    short: 'Спорить не с тем, что сказали, а с удобной искажённой версией.',
+    sounds: '«Ты за удалёнку? Значит, хочешь, чтобы все сидели дома и ничего не делали».',
+    reply: '«Я говорил другое. Моя мысль такая: …»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 6V29M8 14H26" stroke="#1C1B18" stroke-width="1.4" stroke-linecap="round"/><circle cx="17" cy="9" r="3.5" stroke="#1C1B18" stroke-width="1.4"/><path d="M12 6.5L17 3L22 6.5" stroke="#E86120" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14L11 23H23L22 14" stroke="#1C1B18" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
+  },
+  {
+    n: 2, id: 'lichnosti', title: 'Переход на личности',
+    short: 'Оценивать человека вместо довода.',
+    sounds: '«Что ты понимаешь в экономике, у тебя даже машины нет».',
+    reply: '«Давай про довод, а не про меня».',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="22" cy="11" r="4" stroke="#1C1B18" stroke-width="1.4"/><path d="M16 26C17 21 19 19 22 19C25 19 27 21 28 26" stroke="#1C1B18" stroke-width="1.4" stroke-linecap="round"/><path d="M5 17H14M11 14L14.5 17L11 20" stroke="#E86120" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  },
+  {
+    n: 3, id: 'dilemma', title: 'Ложная дилемма',
+    short: 'Оставить два варианта, когда их больше.',
+    sounds: '«Либо запрещаем соцсети детям, либо нам плевать на их психику».',
+    reply: '«Есть и другие варианты, например …»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 28V17M17 17L8 8M17 17L26 8" stroke="#1C1B18" stroke-width="1.4" stroke-linecap="round"/><path d="M8 13V8H13M21 8H26V13" stroke="#E86120" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  },
+  {
+    n: 4, id: 'avtoritet', title: 'Ссылка на авторитет',
+    short: '«Так сказал известный человек» вместо данных.',
+    sounds: '«Илон Маск сказал, значит так и есть».',
+    reply: '«А на чём основано его мнение? Он специалист в этом?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M7 24L9 11L14.5 16L17 8L19.5 16L25 11L27 24H7Z" stroke="#1C1B18" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 27H27" stroke="#E86120" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  },
+  {
+    n: 5, id: 'dorozhka', title: 'Скользкая дорожка',
+    short: 'Цепочка «а потом, а потом», где каждый шаг не доказан.',
+    sounds: '«Разрешим одно, потом другое, а там и до развала общества».',
+    reply: '«Почему первый шаг обязательно ведёт ко второму?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M5 10H12V16H19V22H26V28" stroke="#1C1B18" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="14" r="3" stroke="#E86120" stroke-width="1.5"/></svg>`,
+  },
+  {
+    n: 6, id: 'sluchay', title: 'Случай из жизни вместо данных',
+    short: 'Один пример против статистики.',
+    sounds: '«Мой дед курил и дожил до 90».',
+    reply: '«Это один случай. Что говорят большие исследования?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M7 26V18M13 26V14M19 26V10M25 26V21" stroke="#1C1B18" stroke-width="1.5" stroke-linecap="round"/><circle cx="25" cy="14" r="2.8" stroke="#E86120" stroke-width="1.5"/></svg>`,
+  },
+  {
+    n: 7, id: 'sovpadenie', title: 'Совпадение — не причина',
+    short: 'Два события рядом ещё не значит, что одно вызвало другое.',
+    sounds: '«Летом больше продают мороженого и больше тонут. Значит, мороженое опасно».',
+    reply: '«Может, у обоих общая причина — жара?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="11" cy="17" r="4.5" stroke="#1C1B18" stroke-width="1.4"/><circle cx="23" cy="17" r="4.5" stroke="#1C1B18" stroke-width="1.4"/><path d="M16 17H18" stroke="#E86120" stroke-width="1.6" stroke-dasharray="2 2"/></svg>`,
+  },
+  {
+    n: 8, id: 'bolshinstvo', title: 'Мнение большинства',
+    short: '«Все так считают» вместо довода.',
+    sounds: '«Миллионы людей не могут ошибаться».',
+    reply: '«Могут. Какие доводы, кроме числа людей?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="10" cy="13" r="2.5" stroke="#1C1B18" stroke-width="1.3"/><circle cx="17" cy="11" r="2.8" stroke="#E86120" stroke-width="1.4"/><circle cx="24" cy="13" r="2.5" stroke="#1C1B18" stroke-width="1.3"/><path d="M6 25C7 21 9 20 11 20M13 25C14 20 16 19 17 19C18 19 20 20 21 25M23 20C25 20 27 21 28 25" stroke="#1C1B18" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+  },
+  {
+    n: 9, id: 'dokazatelstvo', title: 'Перекладывание доказательства',
+    short: 'Требовать опровергнуть, вместо того чтобы доказать.',
+    sounds: '«Докажи, что это не так».',
+    reply: '«Доказывает тот, кто утверждает».',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M10 19C10 15 13 12 17 12C21 12 24 15 24 19V22H10V19Z" stroke="#1C1B18" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 15H27C28.5 15 29 18 27 19H24M10 17L6 15" stroke="#E86120" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  },
+  {
+    n: 10, id: 'vyborochnye', title: 'Выборочные факты',
+    short: 'Брать только удобное и молчать про остальное.',
+    sounds: '«Вот три исследования, которые подтверждают» (а двадцать против — ни слова).',
+    reply: '«А что говорят остальные исследования по теме?»',
+    svg: `<svg width="34" height="34" viewBox="0 0 34 34" fill="none"><circle cx="15" cy="15" r="7" stroke="#1C1B18" stroke-width="1.4"/><path d="M20.5 20.5L27 27" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="2.2" fill="#E86120"/></svg>`,
+  },
+];
+
 const state = {
   screen: 'splash',
   selectedMeetingId: 'truth',
@@ -84,6 +177,12 @@ const state = {
     { date: '13 МАЯ', title: 'Цена внимания в эпоху алгоритмов', speakers: '15 участников · 24 выступления', summary: 'Пришли к выводу, что главная защита от скроллинга — не сила воли, а дизайн среды.' },
     { date: '6 МАЯ', title: 'Зачем люди врут себе', speakers: '14 участников · 21 выступление', summary: 'Самообман снижает тревогу в моменте, но копит скрытый долг в отношениях.' },
   ],
+  // Альманах («Полезное»), Статьи, Правила и Ошибки
+  selectedArticleId: 'chuchelo',
+  articleBackTo: 'almanac', // almanac | series
+  rulesTab: 'rules', // rules | fallacies
+  rulesBackTo: 'almanac',
+  openFallacyIdx: 0,
   // Пульт админа
   pendingGuests: [
     { id: 'g1', name: 'Алексей М.', sub: 'Отметился 1 мин назад', confirmed: false },
@@ -114,7 +213,8 @@ function fmtMMSS(sec) {
   return `${m}:${r}`;
 }
 
-function openSheet(html) {
+function openSheet(html, tall = false) {
+  sheetContent.classList.toggle('sheet--tall', tall);
   sheetContent.innerHTML = `<div class="sheet__handle"></div>${html}`;
   sheetBackdrop.classList.add('is-open');
 }
@@ -298,13 +398,26 @@ function render() {
     booking: 'afisha',
     meeting: 'meeting',
     summary: 'meeting',
-    topics: 'topics',
+    almanac: 'almanac',
+    series: 'almanac',
+    article: 'almanac',
+    rules: 'almanac',
     profile: 'profile',
   };
   const activeTab = tabMap[state.screen] || '';
   navEl.querySelectorAll('.nav-item').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.tab === activeTab);
   });
+
+  // Поддержка системной кнопки «Назад» в Telegram Mini App
+  const tgBack = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+  if (tgBack) {
+    if (['article', 'series', 'rules', 'topic', 'booking'].includes(state.screen)) {
+      tgBack.show();
+    } else {
+      tgBack.hide();
+    }
+  }
 
   switch (state.screen) {
     case 'splash': renderSplash(); break;
@@ -314,7 +427,10 @@ function render() {
     case 'waiting': renderWaiting(); break;
     case 'meeting': renderMeeting(); break;
     case 'summary': renderSummary(); break;
-    case 'topics': renderTopics(); break;
+    case 'almanac': renderAlmanac(); break;
+    case 'series': renderSeries(); break;
+    case 'article': renderArticle(); break;
+    case 'rules': renderRules(); break;
     case 'profile': renderProfile(); break;
     case 'admin': renderAdmin(); break;
   }
@@ -381,10 +497,13 @@ function renderAfisha() {
       <div class="rule rule--strong" style="margin-bottom:4px"></div>
       ${rows}
       <p class="t-body t-body--muted" style="font-size:12px;text-align:center;margin-top:20px">
-        Запись ограничена 16 местами. Отменить участие можно не позднее чем за 24 часа.
+        Запись ограничена 14 местами. Отменить участие можно не позднее чем за 24 часа.
       </p>
+      <button class="btn-ghost" id="afisha-rules" style="font-size:12.5px;padding-top:6px">Правила клуба →</button>
     </div>
   `;
+
+  document.getElementById('afisha-rules').addEventListener('click', () => openRules('rules', 'afisha'));
 
   hostEl.querySelectorAll('[data-open-meeting]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -470,9 +589,17 @@ function openBooking24Sheet(m) {
     <p class="t-body t-body--muted" style="margin-top:8px">
       Если планы изменятся раньше — место перейдёт первому человеку из листа ожидания. Позже 24 часов отмена закрыта.
     </p>
-    <button class="btn-primary" id="sheet-confirm-book" style="margin-top:22px">Понятно, записываюсь</button>
+    <button class="btn-ghost" id="sheet-rules-link" style="font-size:12px;padding:12px 0 4px">
+      Записываясь, вы принимаете <span style="color:var(--accent)">правила клуба</span>
+    </button>
+    <button class="btn-primary" id="sheet-confirm-book" style="margin-top:10px">Понятно, записываюсь</button>
     <button class="btn-ghost" id="sheet-cancel">Вернуться к описанию</button>
   `);
+
+  document.getElementById('sheet-rules-link').addEventListener('click', () => {
+    closeSheet();
+    openRules('rules', 'topic');
+  });
 
   document.getElementById('sheet-confirm-book').addEventListener('click', () => {
     m.status = 'booked';
@@ -636,12 +763,13 @@ function renderWaiting() {
         <button class="link-back" id="wait-back">← Афиша</button>
         <span class="t-meta t-meta--accent">${state.inHallCount} В ЗАЛЕ</span>
       </div>
-      <div class="t-meta">НАЧНЁМ ЧЕРЕЗ</div>
+      <div class="t-meta">СКОРО НАЧНЁМ</div>
       <div class="t-timer" id="wait-timer" style="margin-top:4px">${fmtMMSS(state.waitingSec)}</div>
       <div class="t-body t-body--muted" style="margin-top:8px;font-size:13px">Психология правды · Outpost, зал B</div>
     `,
     statusHtml: `
-      <div class="t-body" style="font-size:13px;color:var(--muted)">Ведущий скоро откроет микрофон</div>
+      <div class="t-meta">СКОРО НАЧНЁМ</div>
+      <div class="diorama__progress"><div class="diorama__progress-fill"></div></div>
     `,
     bottomBtnHtml: `
       <div class="cta-dock cta-dock--solo">
@@ -674,7 +802,10 @@ function renderMeeting() {
     <div class="screen" style="padding-bottom:175px">
       <div class="row-between">
         <span class="t-meta">ВОПРОС ${curQ.n} ИЗ ${QUESTIONS.length}</span>
-        <button class="link-back" id="live-plan" style="font-size:11px;color:var(--accent)">План · ${state.inHallCount} в зале</button>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="link-back" id="live-plan" style="font-size:11.5px;color:var(--muted)">План</button>
+          <button class="link-back" id="live-fallacies" style="font-size:11.5px;color:var(--accent)">Ошибки</button>
+        </div>
       </div>
 
       <h2 class="t-h3" style="margin-top:8px">${curQ.text}</h2>
@@ -730,6 +861,7 @@ function renderMeeting() {
   `;
 
   document.getElementById('live-plan').addEventListener('click', openQuestionsSheet);
+  document.getElementById('live-fallacies').addEventListener('click', openFallaciesSheet);
 
   hostEl.querySelectorAll('[data-react]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -793,120 +925,386 @@ function renderSummary() {
   });
 }
 
-// 7. ТЕМЫ И АРХИВ
-function renderTopics() {
-  const isVoting = state.topicsTab === 'voting';
+// ==========================================================================
+// 7. ПОЛЕЗНОЕ · АЛЬМАНАХ КЛУБА (Авторская композиция, Figma 167:2)
+// ==========================================================================
+function openRules(tab = 'rules', backTo = 'almanac') {
+  state.rulesTab = tab;
+  state.rulesBackTo = backTo;
+  go('rules');
+}
 
-  const votingHtml = state.topics.map((tp) => `
-    <div class="topic-row">
-      <div class="topic-row__thumb">
-        <img class="${tp.coverMasked ? 'cover-masked' : 'thumb-svg'}" src="${tp.cover || 'assets/svg/bust.svg'}" alt="${tp.title}" />
-      </div>
+function openArticle(id, from = 'almanac') {
+  state.selectedArticleId = id;
+  state.articleBackTo = from;
+  go('article');
+}
+
+function renderAlmanac() {
+  const list = window.ARTICLES || [];
+  const featured = list[0];
+  const chapters = list.slice(1, 4); // Главы 2, 3, 4 в книжном оглавлении
+
+  const chaptersHtml = chapters.map((a) => `
+    <article class="chapter-row" data-read-article="${a.id}">
+      <span class="chapter-row__num">${a.n}</span>
       <div style="flex:1;min-width:0">
-        <div class="t-body" style="font-weight:600;color:var(--ink)">${tp.title}</div>
-        <div class="t-body" style="font-size:12px;color:${tp.voted ? 'var(--accent)' : 'var(--muted-light)'};margin-top:3px">
-          ${tp.voted ? 'ваш голос стоит' : tp.sub}
-        </div>
+        <div class="t-body" style="font-weight:600;color:var(--ink)">${a.title}</div>
+        <div class="t-body t-body--muted" style="font-size:12px;line-height:17px;margin-top:2px">${a.short}</div>
       </div>
-      <button class="vote-chip ${tp.voted ? 'is-voted' : ''}" data-vote="${tp.id}">
-        ${tp.voted ? `${tp.votes} ✓` : `+${tp.votes}`}
-      </button>
-    </div>
+      <div class="chapter-row__thumb">
+        <img class="cover-masked" src="${a.cover}" alt="${a.title}" loading="lazy" />
+      </div>
+    </article>
   `).join('');
 
-  const archiveHtml = state.archive.map((ar) => `
-    <div style="padding:16px 0;border-bottom:1px solid var(--rule)">
-      <div class="t-meta">${ar.date} · ${ar.speakers}</div>
-      <div class="t-h2" style="margin-top:6px">${ar.title}</div>
-      <p class="t-body t-body--muted" style="margin-top:6px">${ar.summary}</p>
+  const archiveHtml = state.archive.length ? `
+    <div style="margin-top:22px">
+      <div class="t-meta">АРХИВ ИТОГОВ ВСТРЕЧ</div>
+      ${state.archive.map((ar) => `
+        <div style="padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer" data-open-summary="1">
+          <div class="row-between">
+            <span class="t-h2" style="font-size:21px;line-height:25px">${ar.title}</span>
+            <span class="t-body t-body--muted" style="font-size:12px;flex-shrink:0">${ar.date.toLowerCase()} →</span>
+          </div>
+          <p class="t-body t-body--muted" style="font-size:12.5px;line-height:18px;margin-top:5px">${ar.summary}</p>
+        </div>
+      `).join('')}
     </div>
+  ` : '';
+
+  hostEl.innerHTML = `
+    <div class="screen" style="padding-bottom:112px">
+      <div class="t-meta" style="text-align:center">АЛЬМАНАХ КЛУБА · ВЫПУСК I</div>
+      <h1 class="t-h1" style="text-align:center;margin-top:4px">Полезное</h1>
+      <div class="rule rule--strong" style="margin:14px 0 0"></div>
+
+      <!-- Светлая объёмная бумажная панель (без зелёного фона!): Правила и Шпаргалка -->
+      <div class="reaction-bar reaction-bar--two" role="group" aria-label="Правила и шпаргалка">
+        <button class="reaction-btn" id="alm-open-rules">
+          <span class="reaction-btn__title">Правила клуба</span>
+          <span class="reaction-btn__sub">чат и встреча · 10 пунктов</span>
+        </button>
+        <button class="reaction-btn is-active" id="alm-open-fallacies">
+          <span class="reaction-btn__title">Шпаргалка</span>
+          <span class="reaction-btn__sub">10 ошибок в споре</span>
+        </button>
+      </div>
+
+      ${featured ? `
+        <article class="almanac-spotlight" data-read-article="${featured.id}">
+          <div class="almanac-spotlight__thumb">
+            <img class="cover-masked" src="${featured.cover}" alt="${featured.title}" />
+          </div>
+          <div class="almanac-spotlight__body">
+            <div class="t-meta t-meta--accent">РАЗБОР НЕДЕЛИ · ${featured.min} МИН</div>
+            <h2 class="t-h2" style="margin-top:6px">${featured.title}</h2>
+            <p class="t-body t-body--muted" style="font-size:12.5px;line-height:18px;margin-top:8px">
+              Почему мы спорим с карикатурой на чужую мысль, а не с ней самой.
+            </p>
+            <div style="font-size:12.5px;font-weight:600;color:var(--accent);margin-top:10px">Читать разбор →</div>
+          </div>
+        </article>
+      ` : ''}
+
+      <div class="rule" style="margin:22px 0 18px"></div>
+
+      <div class="row-between">
+        <span class="t-meta">СЕРИЯ · ЛОГИЧЕСКИЕ ОШИБКИ</span>
+        <button class="link-back" id="alm-all-series" style="color:var(--accent);font-size:12px">Все ${list.length} →</button>
+      </div>
+
+      <div style="margin-top:4px">${chaptersHtml}</div>
+
+      ${archiveHtml}
+    </div>
+  `;
+
+  document.getElementById('alm-open-rules').addEventListener('click', () => openRules('rules', 'almanac'));
+  document.getElementById('alm-open-fallacies').addEventListener('click', () => openRules('fallacies', 'almanac'));
+  document.getElementById('alm-all-series').addEventListener('click', () => go('series'));
+
+  hostEl.querySelectorAll('[data-read-article]').forEach((el) => {
+    el.addEventListener('click', () => openArticle(el.dataset.readArticle, 'almanac'));
+  });
+  hostEl.querySelectorAll('[data-open-summary]').forEach((el) => {
+    el.addEventListener('click', () => go('summary'));
+  });
+}
+
+// 7б. Полный список серии (10 разборов)
+function renderSeries() {
+  const list = window.ARTICLES || [];
+  const rows = list.map((a) => `
+    <article class="chapter-row" data-read-article="${a.id}">
+      <span class="chapter-row__num">${a.n}</span>
+      <div style="flex:1;min-width:0">
+        <div class="t-body" style="font-weight:600;color:var(--ink)">${a.title}</div>
+        <div class="t-body t-body--muted" style="font-size:12px;line-height:17px;margin-top:2px">${a.short}</div>
+      </div>
+      <div class="chapter-row__thumb">
+        <img class="cover-masked" src="${a.cover}" alt="${a.title}" loading="lazy" />
+      </div>
+    </article>
   `).join('');
 
   hostEl.innerHTML = `
-    <div class="screen" style="padding-bottom:175px">
-      <div class="t-meta">КЛУБ · ${isVoting ? 'ГОЛОСОВАНИЕ' : 'АРХИВ ВСТРЕЧ'}</div>
-
-      <div class="segmented">
-        <button class="segmented__btn ${isVoting ? 'is-active' : ''}" data-seg="voting">Голосование</button>
-        <button class="segmented__btn ${!isVoting ? 'is-active' : ''}" data-seg="archive">Архив</button>
-      </div>
-
-      ${isVoting ? `
-        <div class="split-hero">
-          <div class="split-hero__left">
-            <h1 class="t-h1">${state.votesLeft} из 3 голосов</h1>
-            <div class="t-body t-body--muted" style="font-size:12.5px;margin-top:6px">Закроется в пятницу, 18:00</div>
-          </div>
-          <div class="accent-slot" style="height:88px">
-            <img src="assets/svg/scales.svg" alt="Весы" />
-          </div>
-        </div>
-        <div class="rule rule--strong" style="margin-bottom:4px"></div>
-        ${votingHtml}
-      ` : `
-        <h1 class="t-h1">Прошедшие встречи</h1>
-        <div class="rule rule--strong" style="margin-bottom:4px"></div>
-        ${archiveHtml}
-      `}
+    <div class="screen" style="padding-bottom:112px">
+      <button class="link-back" id="series-back" style="min-height:44px">← Полезное</button>
+      <div class="t-meta t-meta--accent" style="margin-top:2px">СЕРИЯ · ${list.length} РАЗБОРОВ</div>
+      <h1 class="t-h1" style="margin-top:6px">Логические ошибки</h1>
+      <div class="rule rule--strong" style="margin-bottom:4px"></div>
+      ${rows}
     </div>
-    ${isVoting ? `
-      <div class="cta-dock">
-        <button class="btn-primary" id="btn-new-topic">Предложить тему</button>
-      </div>
-    ` : ''}
   `;
 
-  hostEl.querySelectorAll('[data-seg]').forEach((btn) => {
+  document.getElementById('series-back').addEventListener('click', () => go('almanac'));
+  hostEl.querySelectorAll('[data-read-article]').forEach((el) => {
+    el.addEventListener('click', () => openArticle(el.dataset.readArticle, 'series'));
+  });
+}
+
+// 7в. Статья (газетная полоса)
+function renderArticle() {
+  const list = window.ARTICLES || [];
+  const idx = Math.max(0, list.findIndex((a) => a.id === state.selectedArticleId));
+  const a = list[idx] || list[0];
+  if (!a) return;
+  const next = list[idx + 1] || null;
+  const whyParagraphs = a.why.split('\n\n').map((p) => `<p>${p}</p>`).join('');
+  const spotItems = (a.spot || []).map((s) => `<li>${s}</li>`).join('');
+
+  hostEl.innerHTML = `
+    <div class="screen" style="padding-bottom:112px">
+      <div class="row-between">
+        <button class="link-back" id="art-back" style="min-height:44px">
+          ← ${state.articleBackTo === 'series' ? 'Вся серия' : 'Полезное'}
+        </button>
+        <span class="t-meta">${a.min} МИН · ${a.n} ИЗ ${list.length}</span>
+      </div>
+
+      <div class="article-cover">
+        <img class="cover-masked" src="${a.cover}" alt="${a.title}" />
+      </div>
+
+      <div class="t-meta t-meta--accent" style="text-align:center">${a.series.toUpperCase()}</div>
+      <h1 class="t-h1" style="text-align:center;margin-top:8px">${a.title}</h1>
+      <p class="article-lead">${a.essence}</p>
+
+      <div class="rule" style="margin:24px 0"></div>
+
+      <h2 class="t-h3">Как это выглядит</h2>
+      <div class="article-dialog">
+        <div>
+          <div class="t-meta">СКАЗАЛИ · ${a.said[0].toUpperCase()}</div>
+          <div class="article-quote">«${a.said[1]}»</div>
+        </div>
+        <div>
+          <div class="t-meta t-meta--accent">УСЛЫШАЛИ · ${a.heard[0].toUpperCase()}</div>
+          <div class="article-quote">«${a.heard[1]}»</div>
+        </div>
+      </div>
+
+      <section class="article-section">
+        <h2 class="t-h3">Почему это работает</h2>
+        ${whyParagraphs}
+      </section>
+
+      <section class="article-section">
+        <h2 class="t-h3">Как заметить</h2>
+        <ul class="article-list">${spotItems}</ul>
+      </section>
+
+      <section class="article-section">
+        <h2 class="t-h3">Что делать на встрече</h2>
+        <p>${a.tip}</p>
+        <div class="article-answer">
+          <div class="t-meta t-meta--accent">ЧТО ОТВЕТИТЬ</div>
+          <p style="margin-top:6px;font-weight:500;color:var(--ink)">«${a.answer}»</p>
+        </div>
+      </section>
+
+      <div class="rule" style="margin:26px 0 18px"></div>
+
+      ${next ? `
+        <button class="article-next" id="art-next">
+          <div>
+            <div class="t-meta">ДАЛЬШЕ · ${next.n} ИЗ ${list.length}</div>
+            <div class="t-h3" style="margin-top:4px">${next.title} →</div>
+          </div>
+          <div class="article-next__thumb">
+            <img class="cover-masked" src="${next.cover}" alt="${next.title}" />
+          </div>
+        </button>
+      ` : `
+        <button class="article-next" id="art-all-series">
+          <div>
+            <div class="t-meta t-meta--accent">КОНЕЦ СЕРИИ</div>
+            <div class="t-h3" style="margin-top:4px">Вся серия →</div>
+          </div>
+        </button>
+      `}
+    </div>
+  `;
+
+  document.getElementById('art-back').addEventListener('click', () => go(state.articleBackTo === 'series' ? 'series' : 'almanac'));
+  const nextBtn = document.getElementById('art-next');
+  if (nextBtn && next) {
+    nextBtn.addEventListener('click', () => openArticle(next.id, state.articleBackTo));
+  }
+  const endBtn = document.getElementById('art-all-series');
+  if (endBtn) endBtn.addEventListener('click', () => go('series'));
+}
+
+// ==========================================================================
+// 8. КАК МЫ СПОРИМ · ПРАВИЛА | ОШИБКИ (Переключатель 44px в Дымчатом эвкалипте)
+// ==========================================================================
+function fallacyListMarkup(openIdx) {
+  return FALLACIES.map((f, i) => {
+    const isOpen = i === openIdx;
+    return `
+      <div class="fallacy-item ${isOpen ? 'is-open' : ''}" data-fallacy-idx="${i}">
+        <button class="fallacy-trigger" type="button">
+          <div class="fallacy-icon">${f.svg}</div>
+          <div style="flex:1;min-width:0">
+            <div class="t-body" style="font-weight:600;color:var(--ink)">${f.n}. ${f.title}</div>
+            <div class="t-body t-body--muted" style="font-size:12.5px;line-height:17px;margin-top:2px">${f.short}</div>
+          </div>
+          <span style="font-size:17px;color:${isOpen ? 'var(--accent)' : 'var(--muted-light)'};padding-top:1px">${isOpen ? '−' : '+'}</span>
+        </button>
+        <div class="fallacy-panel">
+          <div class="fallacy-panel__inner">
+            <div class="fallacy-detail">
+              <div>
+                <div class="t-meta">КАК ЗВУЧИТ</div>
+                <div class="t-body" style="font-size:13px;line-height:19px;margin-top:3px">${f.sounds}</div>
+              </div>
+              <div>
+                <div class="t-meta t-meta--accent">КАК ОТВЕТИТЬ</div>
+                <div class="t-body" style="font-size:13px;line-height:19px;font-weight:500;color:var(--ink);margin-top:3px">${f.reply}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function bindFallacyAccordion(container, onToggle) {
+  container.querySelectorAll('[data-fallacy-idx]').forEach((el) => {
+    el.querySelector('.fallacy-trigger').addEventListener('click', () => {
+      const idx = Number(el.dataset.fallacyIdx);
+      onToggle(idx);
+    });
+  });
+}
+
+function renderRules() {
+  const isRules = state.rulesTab === 'rules';
+  const rulesHtml = `
+    <div class="t-meta">В ЧАТЕ</div>
+    <div class="rule" style="margin:8px 0 6px"></div>
+    ${RULES.chat.map((r) => `
+      <div class="rule-item">
+        <div class="rule-item__title">${r.n}. ${r.title}</div>
+        <div class="rule-item__desc">
+          ${r.linkToFallacies
+            ? `<button class="link-back" id="rule-to-fallacies" style="color:var(--accent);font-size:13px;padding:0">${r.desc} →</button>`
+            : r.desc}
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="t-meta" style="margin-top:18px">НА ВСТРЕЧЕ</div>
+    <div class="rule" style="margin:8px 0 6px"></div>
+    ${RULES.meeting.map((r) => `
+      <div class="rule-item">
+        <div class="rule-item__title">${r.n}. ${r.title}</div>
+        <div class="rule-item__desc">${r.desc}</div>
+      </div>
+    `).join('')}
+
+    <div class="rule" style="margin:18px 0 12px"></div>
+    <p class="t-body t-body--muted" style="font-size:12px;text-align:center">${RULES.footer}</p>
+  `;
+
+  const fallaciesHtml = `
+    <p class="t-body t-body--muted" style="font-size:13px;line-height:19px">
+      Ошибка в рассуждении не делает человека плохим. Она просто не делает его довод верным.
+    </p>
+    <div class="rule" style="margin:14px 0 0"></div>
+    <div id="fallacies-list">${fallacyListMarkup(state.openFallacyIdx)}</div>
+  `;
+
+  hostEl.innerHTML = `
+    <div class="screen" style="padding-bottom:112px">
+      <button class="link-back" id="rules-back" style="min-height:44px">← Назад</button>
+      <h1 class="t-h1" style="margin-top:2px">Как мы спорим</h1>
+
+      <div class="segmented">
+        <button class="segmented__btn ${isRules ? 'is-active' : ''}" data-rseg="rules">Правила</button>
+        <button class="segmented__btn ${!isRules ? 'is-active' : ''}" data-rseg="fallacies">Ошибки</button>
+      </div>
+
+      ${isRules ? rulesHtml : fallaciesHtml}
+    </div>
+  `;
+
+  document.getElementById('rules-back').addEventListener('click', () => go(state.rulesBackTo || 'almanac'));
+  hostEl.querySelectorAll('[data-rseg]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.topicsTab = btn.dataset.seg;
+      state.rulesTab = btn.dataset.rseg;
       render();
     });
   });
+  const toF = document.getElementById('rule-to-fallacies');
+  if (toF) toF.addEventListener('click', () => { state.rulesTab = 'fallacies'; render(); });
 
-  hostEl.querySelectorAll('[data-vote]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tp = state.topics.find((t) => t.id === btn.dataset.vote);
-      if (!tp) return;
-      if (tp.voted) {
-        tp.voted = false;
-        tp.votes -= 1;
-        state.votesLeft += 1;
-      } else {
-        if (state.votesLeft <= 0) {
-          showToast('Все 3 голоса использованы — снимите один');
-          return;
-        }
-        tp.voted = true;
-        tp.votes += 1;
-        state.votesLeft -= 1;
-      }
-      render();
-    });
-  });
-
-  const newBtn = document.getElementById('btn-new-topic');
-  if (newBtn) {
-    newBtn.addEventListener('click', () => {
-      openSheet(`
-        <div class="t-meta t-meta--accent">НОВАЯ ТЕМА</div>
-        <h2 class="t-h2" style="margin-top:6px">Предложить на голосование</h2>
-        <input class="field" id="inp-topic-title" placeholder="Название темы, например: Цена доверия" />
-        <textarea class="field" id="inp-topic-q" rows="3" placeholder="1–5 вопросов для обсуждения"></textarea>
-        <p class="t-body t-body--muted" style="font-size:12px;margin-top:8px">Тема появится в списке сразу после короткой проверки ведущим.</p>
-        <button class="btn-primary" id="submit-topic" style="margin-top:16px">Отправить тему</button>
-        <button class="btn-ghost" id="cancel-topic">Отмена</button>
-      `);
-      document.getElementById('cancel-topic').addEventListener('click', closeSheet);
-      document.getElementById('submit-topic').addEventListener('click', () => {
-        const val = document.getElementById('inp-topic-title').value.trim();
-        if (!val) { showToast('Введите название темы'); return; }
-        state.topics.unshift({ id: `t${Date.now()}`, title: val, sub: 'предложено вами · на модерации', votes: 1, voted: false });
-        closeSheet();
-        showToast('Тема отправлена на голосование!');
+  const fList = document.getElementById('fallacies-list');
+  if (fList) {
+    bindFallacyAccordion(fList, (idx) => {
+      state.openFallacyIdx = state.openFallacyIdx === idx ? -1 : idx;
+      fList.innerHTML = fallacyListMarkup(state.openFallacyIdx);
+      bindFallacyAccordion(fList, (nextIdx) => {
+        state.openFallacyIdx = state.openFallacyIdx === nextIdx ? -1 : nextIdx;
         render();
       });
     });
   }
+}
+
+// Лист «Ошибки» поверх живой встречи (до 80% высоты, таймер виден сверху!)
+function openFallaciesSheet() {
+  let sheetOpenIdx = 0;
+  const draw = () => {
+    openSheet(`
+      <div class="row-between">
+        <h2 class="t-h2">Как мы спорим</h2>
+        <button class="link-back" id="close-fsheet" style="min-height:44px">Закрыть</button>
+      </div>
+      <div class="segmented" style="margin:10px 0 12px">
+        <button class="segmented__btn" id="fsheet-to-rules">Правила</button>
+        <button class="segmented__btn is-active">Ошибки</button>
+      </div>
+      <p class="t-body t-body--muted" style="font-size:12.5px;line-height:18px;margin-bottom:10px">
+        Ошибка в рассуждении не делает человека плохим. Она просто не делает его довод верным.
+      </p>
+      <div class="rule" style="margin:0"></div>
+      <div id="fsheet-list">${fallacyListMarkup(sheetOpenIdx)}</div>
+    `, true);
+    document.getElementById('close-fsheet').addEventListener('click', closeSheet);
+    document.getElementById('fsheet-to-rules').addEventListener('click', () => {
+      closeSheet();
+      openRules('rules', 'meeting');
+    });
+    const listEl = document.getElementById('fsheet-list');
+    bindFallacyAccordion(listEl, (idx) => {
+      sheetOpenIdx = sheetOpenIdx === idx ? -1 : idx;
+      draw();
+    });
+  };
+  draw();
 }
 
 // 8. ПРОФИЛЬ
@@ -955,7 +1353,12 @@ function renderProfile() {
       </p>
 
       <div class="rule"></div>
-      <div class="t-meta">МОИ БЛИЖАЙШИЕ ЗАПИСИ (${myBookings.length})</div>
+      <div class="queue-row" id="profile-rules-row" style="cursor:pointer;padding:10px 0 14px">
+        <span class="t-body" style="font-weight:600;color:var(--ink)">Как мы спорим</span>
+        <span class="t-body" style="font-size:12.5px;font-weight:500;color:var(--accent)">Правила и ошибки →</span>
+      </div>
+
+      <div class="t-meta" style="margin-top:16px">МОИ БЛИЖАЙШИЕ ЗАПИСИ (${myBookings.length})</div>
       ${myBookings.length ? myBookings.map((m) => `
         <div class="queue-row" style="cursor:pointer" data-open-booking="${m.id}">
           <div>
@@ -979,6 +1382,7 @@ function renderProfile() {
     });
   });
 
+  document.getElementById('profile-rules-row').addEventListener('click', () => openRules('rules', 'profile'));
   document.getElementById('open-admin-from-profile').addEventListener('click', () => go('admin'));
 }
 
@@ -1092,6 +1496,16 @@ navEl.querySelectorAll('.nav-item').forEach((btn) => {
 document.querySelectorAll('.demo-pill').forEach((btn) => {
   btn.addEventListener('click', () => go(btn.dataset.jump));
 });
+
+// Поддержка системной кнопки «Назад» в Telegram Mini App
+if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
+  window.Telegram.WebApp.BackButton.onClick(() => {
+    if (state.screen === 'article') go(state.articleBackTo === 'series' ? 'series' : 'almanac');
+    else if (state.screen === 'series') go('almanac');
+    else if (state.screen === 'rules') go(state.rulesBackTo || 'almanac');
+    else if (state.screen === 'topic' || state.screen === 'booking') go('afisha');
+  });
+}
 
 // Живой таймер (тикает каждую секунду на Встрече, Ожидании и Пульте)
 setInterval(() => {
