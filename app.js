@@ -17,10 +17,12 @@ const state = {
   meetings: [
     {
       id: 'truth',
-      dateMeta: 'ЧЕТВЕРГ, 20 МАЯ · 19:00 · OUTPOST',
-      shortDate: '20 мая, 19:00',
+      dateMeta: 'ВС, 20 ДЕКАБРЯ · 19:00',
+      shortDate: '20 декабря, 19:00',
       title: 'Психология правды',
-      desc: 'Почему мозг связывает любые совпадения и как наука обходит когнитивные ловушки.',
+      desc: 'Почему мозг ищет связи там, где их нет.',
+      cover: 'assets/cover_truth.jpg',
+      coverMasked: true,
       seatsTaken: 14,
       seatsMax: 16,
       waitlist: 0,
@@ -29,10 +31,12 @@ const state = {
     },
     {
       id: 'will',
-      dateMeta: 'ЧЕТВЕРГ, 27 МАЯ · 19:00 · OUTPOST',
-      shortDate: '27 мая, 19:00',
-      title: 'Свобода воли или биохимия',
-      desc: 'Принимаем ли мы решения осознанно или просто объясняем импульсы задним числом.',
+      dateMeta: 'ВС, 27 ДЕКАБРЯ · 19:00',
+      shortDate: '27 декабря, 19:00',
+      title: 'Свобода воли',
+      desc: 'Решения или объяснения задним числом.',
+      cover: 'assets/svg/scales.svg',
+      coverMasked: false,
       seatsTaken: 16,
       seatsMax: 16,
       waitlist: 3,
@@ -41,10 +45,12 @@ const state = {
     },
     {
       id: 'prod',
-      dateMeta: 'ЧЕТВЕРГ, 3 ИЮНЯ · 19:00 · OUTPOST',
-      shortDate: '3 июня, 19:00',
-      title: 'Культ продуктивности',
-      desc: 'Когда стремление всё оптимизировать превращается в тревогу и усталость.',
+      dateMeta: 'ВС, 3 ЯНВАРЯ · 19:00',
+      shortDate: '3 января, 19:00',
+      title: 'Культ успеха',
+      desc: 'Когда оптимизация рождает тревогу.',
+      cover: 'assets/svg/hourglass.svg',
+      coverMasked: false,
       seatsTaken: 9,
       seatsMax: 16,
       waitlist: 0,
@@ -69,10 +75,10 @@ const state = {
   topicsTab: 'voting', // voting | archive
   votesLeft: 2,
   topics: [
-    { id: 't1', title: 'Психология правды', sub: '6 вопросов · ваш голос стоит', votes: 14, voted: true },
-    { id: 't2', title: 'Свобода воли или биохимия', sub: 'перенесено · 4 вопроса', votes: 9, voted: false },
-    { id: 't3', title: 'Культ продуктивности', sub: '5 вопросов · Олег Т.', votes: 6, voted: false },
-    { id: 't4', title: 'Почему споры не убеждают', sub: 'перенесено · 3 вопроса', votes: 4, voted: false },
+    { id: 't1', title: 'Психология правды', sub: '6 вопросов · ваш голос стоит', votes: 14, voted: true, cover: 'assets/cover_truth.jpg', coverMasked: true },
+    { id: 't2', title: 'Свобода воли и мозг', sub: 'перенесено · 4 вопроса', votes: 9, voted: false, cover: 'assets/svg/scales.svg', coverMasked: false },
+    { id: 't3', title: 'Культ продуктивности', sub: '5 вопросов · Олег Т.', votes: 6, voted: false, cover: 'assets/svg/hourglass.svg', coverMasked: false },
+    { id: 't4', title: 'Споры и убеждения', sub: 'перенесено · 3 вопроса', votes: 4, voted: false, cover: 'assets/svg/bust.svg', coverMasked: false },
   ],
   archive: [
     { date: '13 МАЯ', title: 'Цена внимания в эпоху алгоритмов', speakers: '15 участников · 24 выступления', summary: 'Пришли к выводу, что главная защита от скроллинга — не сила воли, а дизайн среды.' },
@@ -221,7 +227,7 @@ function render() {
 function renderSplash() {
   hostEl.innerHTML = dioramaMarkup({
     topHtml: `
-      <div class="t-meta t-meta--accent" style="margin-top:40px">ЧЕТВЕРГ · 19:00 · OUTPOST, УБУД</div>
+      <div class="t-meta t-meta--accent" style="margin-top:40px">ВС, 20 ДЕКАБРЯ · 19:00 · OUTPOST, УБУД</div>
       <div class="t-h1" style="margin-top:8px">Психология правды</div>
       <div class="t-body t-body--muted" style="margin-top:8px;font-size:13px">6 вопросов · 14 участников · 2 из 3 голосов</div>
     `,
@@ -255,12 +261,17 @@ function renderAfisha() {
 
     return `
       <article class="meeting-row" data-open-meeting="${m.id}">
-        <div class="t-meta ${m.id === 'truth' ? 't-meta--accent' : ''}">${m.dateMeta}</div>
-        <div class="t-h2" style="margin-top:6px">${m.title}</div>
-        <p class="t-body t-body--muted" style="margin-top:6px">${m.desc}</p>
-        <div class="meeting-row__meta">
-          <span style="color:${left > 0 ? 'var(--ink)' : 'var(--muted-light)'}">${leftText}</span>
-          ${rightBadge}
+        <div class="meeting-row__thumb">
+          <img class="${m.coverMasked ? 'cover-masked' : 'thumb-svg'}" src="${m.cover}" alt="${m.title}" />
+        </div>
+        <div class="meeting-row__body">
+          <div class="t-meta ${m.id === 'truth' ? 't-meta--accent' : ''}">${m.dateMeta}</div>
+          <div class="t-h2" style="margin-top:4px">${m.title}</div>
+          <p class="t-body t-body--muted" style="margin-top:6px;font-size:13.5px;line-height:19px">${m.desc}</p>
+          <div class="meeting-row__meta">
+            <span style="color:${left > 0 ? 'var(--ink)' : 'var(--muted-light)'}">${leftText}</span>
+            ${rightBadge}
+          </div>
         </div>
       </article>
     `;
@@ -268,7 +279,7 @@ function renderAfisha() {
 
   hostEl.innerHTML = `
     <div class="screen">
-      <div class="t-meta">ДИСКУССИОННЫЙ КЛУБ · УБУД</div>
+      <div class="t-meta">ДИСКУССИОННЫЙ КЛУБ · OUTPOST, УБУД</div>
       <h1 class="t-h1" style="margin-top:8px">Ближайшие встречи</h1>
       <div class="rule rule--strong" style="margin-bottom:4px"></div>
       ${rows}
@@ -305,11 +316,11 @@ function renderTopic() {
       </div>
 
       <div class="t-h2" style="text-align:center;margin-top:12px">Дискуссионный клуб</div>
-      <div class="t-meta" style="text-align:center;margin-top:6px">ЧЕТВЕРГ · 19:00 · 6 ВОПРОСОВ · OUTPOST</div>
+      <div class="t-meta" style="text-align:center;margin-top:6px">${m.dateMeta} · 6 ВОПРОСОВ · OUTPOST</div>
       <div class="rule rule--strong" style="margin:14px 0 8px"></div>
 
       <div class="hero-slot">
-        <img src="assets/svg/heroReptilian.svg" alt="Философ-рептилоид" />
+        <img class="${m.coverMasked ? 'cover-masked' : 'thumb-svg'}" src="${m.cover}" alt="${m.title}" />
       </div>
 
       <h1 class="t-h1" style="text-align:center">${m.title}</h1>
@@ -652,7 +663,7 @@ function renderMeeting() {
 function renderSummary() {
   hostEl.innerHTML = `
     <div class="screen" style="padding-bottom:175px">
-      <div class="t-meta t-meta--accent">ВСТРЕЧА ЗАВЕРШЕНА · 20 МАЯ</div>
+      <div class="t-meta t-meta--accent">ВСТРЕЧА ЗАВЕРШЕНА · 20 ДЕКАБРЯ</div>
       <h1 class="t-h1" style="margin-top:6px">Психология правды</h1>
       <div class="t-body t-body--muted" style="font-size:12.5px;margin-top:6px">${state.inHallCount} участников · 6 вопросов · 26 выступлений</div>
       <div class="rule rule--strong"></div>
@@ -690,7 +701,10 @@ function renderTopics() {
   const isVoting = state.topicsTab === 'voting';
 
   const votingHtml = state.topics.map((tp) => `
-    <div class="row-between" style="padding:16px 0;border-bottom:1px solid var(--rule)">
+    <div class="topic-row">
+      <div class="topic-row__thumb">
+        <img class="${tp.coverMasked ? 'cover-masked' : 'thumb-svg'}" src="${tp.cover || 'assets/svg/bust.svg'}" alt="${tp.title}" />
+      </div>
       <div style="flex:1;min-width:0">
         <div class="t-body" style="font-weight:600;color:var(--ink)">${tp.title}</div>
         <div class="t-body" style="font-size:12px;color:${tp.voted ? 'var(--accent)' : 'var(--muted-light)'};margin-top:3px">
