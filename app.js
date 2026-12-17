@@ -156,9 +156,27 @@ function dioramaMarkup({ topHtml, statusHtml, bottomBtnHtml = '' }) {
         <div class="diorama__cloud diorama__cloud--r"></div>
         <div class="diorama__status">${statusHtml}</div>
         <div class="diorama__hills">
-          <svg class="hill-layer hill-layer--1" viewBox="0 0 407 280" fill="none">
-            <path d="M0 150 C95 72, 225 180, 407 40 L407 280 L0 280 Z" fill="url(#hDark1)"/>
-            <defs><linearGradient id="hDark1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#353B41"/><stop offset="1" stop-color="#1E2226"/></linearGradient></defs>
+          <svg class="hill-layer hill-layer--1" viewBox="0 0 407 320" fill="none">
+            <defs>
+              <linearGradient id="hDark1" x1="0" y1="40" x2="0" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#353B41"/><stop offset="1" stop-color="#1E2226"/></linearGradient>
+              <linearGradient id="olyGlow" x1="322" y1="26" x2="322" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#F07333" stop-opacity="0.72"/><stop offset="1" stop-color="#E86120" stop-opacity="0.14"/></linearGradient>
+            </defs>
+            <!-- Бумажный храм Олимпа на гребне дальней горы (уезжает в параллаксе вместе со склоном) -->
+            <g transform="translate(278, 8) scale(0.92)">
+              <rect x="20" y="25" width="56" height="29" fill="url(#olyGlow)"/>
+              <path d="M48 4L88 21H8L48 4Z" fill="#2E3339"/>
+              <path d="M48 9L75 19H21L48 9Z" fill="#23272C"/>
+              <rect x="11" y="21" width="74" height="5" rx="0.5" fill="#2E3339"/>
+              <rect x="17" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="28.5" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="40" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="50.5" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="62" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="73.5" y="26" width="5.5" height="28" fill="#2E3339"/>
+              <rect x="10" y="54" width="76" height="4.5" fill="#2E3339"/>
+              <path d="M4 58.5 H92 V98 L4 88 Z" fill="#2B3036"/>
+            </g>
+            <path d="M0 190 C95 112, 225 220, 407 80 L407 320 L0 320 Z" fill="url(#hDark1)"/>
           </svg>
           <svg class="hill-layer hill-layer--2" viewBox="0 0 407 230" fill="none">
             <path d="M0 70 C115 18, 220 140, 407 95 L407 230 L0 230 Z" fill="url(#hCream1)"/>
